@@ -13,7 +13,8 @@ Every integration runs server-side and is configured with environment variables 
      1. `supabase/migrations/20261214000001_init.sql`
      2. `supabase/migrations/20261214000002_rls.sql`
      3. `supabase/migrations/20261214000003_functions.sql`
-     4. `supabase/seed.sql` (the 12 launch collections; re-running it is safe)
+     4. `supabase/migrations/20261214000004_grants.sql` (gives the app access to the tables; new Supabase projects need this)
+     5. `supabase/seed.sql` (the 12 launch collections; re-running it is safe)
 3. **Keys** (Project Settings → API):
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`

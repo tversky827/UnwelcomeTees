@@ -32,9 +32,7 @@ create schema auth authorization supabase_auth_admin;
 create schema storage authorization supabase_storage_admin;
 create extension if not exists pgcrypto;
 grant usage on schema public to anon, authenticated, service_role;
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
-alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+-- Like new Supabase projects: NO automatic grants on public; migration 4 grants explicitly.
 grant usage on schema auth to anon, authenticated, service_role, postgres;
 grant all on database unwelcome_e2e to supabase_auth_admin, supabase_storage_admin;
 SQL
@@ -62,7 +60,6 @@ as_pg "$PSQL -d $DB -c 'grant usage on schema storage to anon, authenticated, se
 echo "storage migrated"
 
 for f in supabase/migrations/*.sql supabase/seed.sql; do as_pg "$PSQL -d $DB -f $PWD/$f"; done
-as_pg "$PSQL -d $DB -c 'grant all on all tables in schema public to anon, authenticated, service_role; grant all on all sequences in schema public to anon, authenticated, service_role; grant execute on all functions in schema public to authenticated, service_role;'"
 echo "app migrations applied"
 
 docker run -d --name uw-postgrest --network host \
