@@ -14,19 +14,19 @@
 
 ## Crons
 
-`vercel.json` defines two crons. Vercel adds the `Authorization: Bearer $CRON_SECRET` header automatically when `CRON_SECRET` is set.
+`vercel.json` defines two crons. They run **once a day** so the project deploys on Vercel's free Hobby plan. Vercel adds the `Authorization: Bearer $CRON_SECRET` header automatically when `CRON_SECRET` is set.
 
-| Path | Schedule | What it does |
-|---|---|---|
-| `/api/cron/fulfillment` | every 5 min | Runs due fulfillment jobs: create the Printify order, send it to production, sync, cancel. Retries use backoff of 1m, 5m, 15m, 1h, 3h, 6h and 12h, then the job goes to the dead-letter state |
-| `/api/cron/reconcile` | every 30 min | Re-checks unpaid Stripe sessions, polls Printify for open orders (catches missed webhooks), unsticks stalled jobs, and prunes logs older than 90 days |
+| Path | What it does |
+|---|---|
+| `/api/cron/fulfillment` | Runs due fulfillment jobs, including retries of failed Printify calls |
+| `/api/cron/reconcile` | Re-checks unpaid Stripe sessions, polls Printify for open orders (catches missed webhooks), unsticks stalled jobs, prunes old logs |
 
-Plan limits:
+Daily is enough for normal operation, because every Stripe and Printify webhook processes its order immediately. The crons are only the safety net. What the daily schedule slows down is **automatic retries**: a failed Printify call is retried at the next daily run, not within minutes.
 
-- **Hobby** runs crons at most once a day. On Hobby, change the schedules to daily and rely on webhooks. Every webhook already triggers immediate processing through `after()`, so crons are only the safety net.
-- **Pro** supports the schedules above as written.
-
-You can also trigger the job runner manually from **Admin → Logs → Run jobs now**.
+Ways to get faster retries:
+- **Manual:** Admin → Logs → **Run jobs now**, or **Retry** on an order.
+- **Free external cron:** use a service such as cron-job.org to call `https://<domain>/api/cron/fulfillment` every 5 minutes and `/api/cron/reconcile` every 30 minutes, sending the header `Authorization: Bearer <CRON_SECRET>`.
+- **Vercel Pro:** change the schedules to `*/5 * * * *` and `*/30 * * * *`.
 
 ## Function settings
 
