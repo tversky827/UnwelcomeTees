@@ -2,7 +2,7 @@ import { isFuture } from "@/components/store/time";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { getCollectionBySlug, listCollections, listProducts, type SortKey } from "@/lib/catalog";
+import { getCollectionBySlug, listProducts, type SortKey } from "@/lib/catalog";
 import { ProductGrid } from "@/components/store/ProductCard";
 import { Container } from "@/components/store/Section";
 import { ShopControls } from "@/components/store/ShopControls";
@@ -10,12 +10,9 @@ import { Countdown } from "@/components/store/Countdown";
 import { CollectionView } from "@/components/store/TrackView";
 import { PRODUCT_TYPES } from "@/lib/pricing";
 
-export const revalidate = 300;
-
-export async function generateStaticParams() {
-  const collections = await listCollections();
-  return collections.map((c) => ({ slug: c.slug }));
-}
+// Rendered per request: the page reads ?sort / ?type, which is incompatible
+// with static prerendering. Catalog reads are cheap and cached in-process.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
