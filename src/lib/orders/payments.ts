@@ -93,6 +93,8 @@ export async function markOrderPaid(session: Stripe.Checkout.Session): Promise<{
   let flagReason: string | null = null;
   if (address && chosenZone === "domestic" && address.country !== "US") flagReason = `Domestic shipping chosen for ${address.country}`;
   if (!address) flagReason = "No shipping address collected";
+  // Safety net: Stripe test-mode payments never auto-submit to production.
+  if (!flagReason && session.livemode === false) flagReason = "Stripe test-mode payment — held so it is never auto-produced";
 
   const fee = await fetchStripeFee(paymentIntentId);
   const promo = session.discounts?.[0]?.promotion_code;

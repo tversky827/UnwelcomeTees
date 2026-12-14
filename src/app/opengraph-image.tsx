@@ -15,7 +15,7 @@ export default function Image() {
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 34 }}>
           <span>Not for everyone. Thankfully.</span>
-          <span style={{ color: "#ff3b1f" }}>✕</span>
+          <span style={{ color: "#ff3b1f" }}>X</span>
         </div>
       </div>
     ),

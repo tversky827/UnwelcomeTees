@@ -107,7 +107,7 @@ export async function createProviderOrder(orderId: string, opts: { isRetry?: boo
     if (!providerOrder) {
       providerOrder = await provider.createOrder({
         externalId: order.id,
-        label: `UW-${order.order_number}`,
+        label: `${order.stripe_checkout_session_id?.startsWith("cs_test_") ? "TEST-" : ""}UW-${order.order_number}`,
         lines: items.map((i) => ({ providerProductId: i.provider_product_id, providerVariantId: Number(i.provider_variant_id), quantity: i.quantity })),
         address: { ...order.shipping_address, email: order.email, phone: order.phone },
         shippingMethod: order.shipping_method === "express" ? "express" : "standard",

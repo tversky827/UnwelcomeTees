@@ -109,7 +109,7 @@
     @apply w-full rounded-sm border border-white/15 bg-ink px-3 py-2 text-sm text-bone placeholder:text-ash/70 focus:border-bone/60 focus:outline-none;
   }
   .prose-store p { @apply mb-4 leading-relaxed text-fog; }
-  .prose-store h2 { @apply display mt-10 mb-4 text-3xl text-bone; }
+  .prose-store h2 { @apply mt-10 mb-4 text-3xl text-bone; font-family: var(--font-display); text-transform: uppercase; line-height: 0.88; }
   .prose-store ul { @apply mb-4 list-disc pl-5 text-fog; }
   .prose-store li { @apply mb-1; }
   .prose-store a { @apply underline underline-offset-4 hover:text-signal; }

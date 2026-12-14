@@ -9,7 +9,9 @@
  *   → cron auth → analytics.
  * Usage: node e2e/run.mjs   (expects stack.sh + gateway + fakes + `next start` running)
  */
-import { chromium } from "playwright";
+import { createRequire } from "node:module";
+// Playwright is preinstalled globally in CI images; resolve via require so NODE_PATH works.
+const { chromium } = createRequire(import.meta.url)("playwright");
 import { createClient } from "@supabase/supabase-js";
 import { createHmac } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";

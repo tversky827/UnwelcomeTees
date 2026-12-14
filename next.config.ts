@@ -9,6 +9,12 @@ const nextConfig: NextConfig = {
   // per-user (cart, account, admin) or revalidated on-demand via revalidatePath
   // after admin edits, so the previous caching model is simpler and predictable.
   cacheComponents: false,
+  // Tailwind CSS v4 via its Turbopack loader (create-next-app default).
+  turbopack: {
+    rules: {
+      "*.css": { loaders: ["@tailwindcss/turbopack"] },
+    },
+  },
   poweredByHeader: false,
   images: {
     remotePatterns: [

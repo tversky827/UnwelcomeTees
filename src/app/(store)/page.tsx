@@ -37,7 +37,7 @@ export default async function HomePage() {
           <div className="label mb-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-ash">
             <span>Est. 2026</span><span>Printed on demand</span><span>Zero apologies</span>
           </div>
-          <h1 className="display distressed select-none text-[23vw] leading-[0.8] sm:text-[20vw] xl:text-[17.5rem]" aria-label="UNWELCOME">
+          <h1 className="display distressed select-none text-[17vw] leading-[0.8] 2xl:text-[15rem]" aria-label="UNWELCOME">
             <span className="redact">UN</span>WELCOME
           </h1>
           <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">

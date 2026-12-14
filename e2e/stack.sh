@@ -25,6 +25,7 @@ end $$;
 alter role authenticator password 'postgres';
 alter role supabase_storage_admin set search_path = storage, public;
 alter role supabase_auth_admin set search_path = auth;
+alter database unwelcome_e2e set search_path = "$user", public, storage;
 grant anon, authenticated, service_role to authenticator;
 grant anon, authenticated, service_role to supabase_storage_admin;
 create schema auth authorization supabase_auth_admin;
