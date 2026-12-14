@@ -1,26 +1,120 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* =============================================================================
+   UNWELCOME — brand tokens
+   Ink/bone monochrome with a single "signal" accent. Display type is a
+   condensed grotesk (Anton), body is Archivo, labels are mono.
+   ============================================================================= */
+@theme {
+  --color-ink: #0a0a0a;
+  --color-charcoal: #161616;
+  --color-graphite: #222222;
+  --color-smoke: #2e2e2e;
+  --color-ash: #8b8a85;
+  --color-fog: #c9c5bc;
+  --color-bone: #f2efe8;
+  --color-paper: #faf8f3;
+  --color-signal: #ff3b1f;
+  --color-acid: #d4ff3a;
+  --color-ok: #22c55e;
+  --color-warn: #f59e0b;
+  --color-bad: #ef4444;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-display: var(--font-anton), "Impact", "Arial Narrow", sans-serif;
+  --font-sans: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-space-mono), ui-monospace, monospace;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --tracking-brand: 0.18em;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-fade-up: fade-up 0.5s ease-out both;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-ink text-bone font-sans;
+  }
+  ::selection {
+    @apply bg-signal text-ink;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 2px;
+  }
+  input, textarea, select { color-scheme: dark; }
+}
+
+@layer components {
+  /* Big condensed display headline */
+  .display {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    line-height: 0.88;
+    letter-spacing: -0.005em;
+  }
+  /* Small mono label */
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+  /* Distressed print texture applied to display type */
+  .distressed {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    -webkit-mask-size: 300px;
+    mask-size: 300px;
+  }
+  /* Film grain overlay */
+  .grain::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    opacity: 0.08;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+  }
+  /* Black redaction bar used across the brand */
+  .redact {
+    background: var(--color-bone);
+    color: var(--color-ink);
+    padding: 0 0.15em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .hairline { border-color: rgb(242 239 232 / 0.12); }
+  .scrollbar-none { scrollbar-width: none; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+
+  /* Admin surface */
+  .admin-card {
+    @apply rounded-sm border border-white/10 bg-charcoal;
+  }
+  .admin-input {
+    @apply w-full rounded-sm border border-white/15 bg-ink px-3 py-2 text-sm text-bone placeholder:text-ash/70 focus:border-bone/60 focus:outline-none;
+  }
+  .prose-store p { @apply mb-4 leading-relaxed text-fog; }
+  .prose-store h2 { @apply display mt-10 mb-4 text-3xl text-bone; }
+  .prose-store ul { @apply mb-4 list-disc pl-5 text-fog; }
+  .prose-store li { @apply mb-1; }
+  .prose-store a { @apply underline underline-offset-4 hover:text-signal; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

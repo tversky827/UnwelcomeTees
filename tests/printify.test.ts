@@ -48,7 +48,7 @@ describe("PrintifyClient", () => {
   it("surfaces error body in ProviderError", async () => {
     const fetchImpl = vi.fn().mockResolvedValue(json({ message: "Validation failed", errors: { reason: "bad" } }, 400));
     const c = new PrintifyClient({ token: "t", fetchImpl, sleep: async () => {} });
-    const err = await c.request("/z").catch((e) => e);
+    const err = (await c.request("/z").catch((e) => e)) as ProviderError;
     expect(err).toBeInstanceOf(ProviderError);
     expect(err.status).toBe(400);
     expect(err.retryable).toBe(false);
