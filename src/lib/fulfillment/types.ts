@@ -189,5 +189,5 @@ export interface FulfillmentProvider {
   // Webhooks
   verifyWebhook(rawBody: string, headers: Headers): boolean;
   parseWebhook(rawBody: string): ParsedWebhook;
-  registerWebhooks(baseUrl: string): Promise<{ topic: string; status: "created" | "exists" | "error"; error?: string }[]>;
+  registerWebhooks(baseUrl: string): Promise<{ topic: string; status: "created" | "replaced" | "error"; error?: string }[]>;
 }

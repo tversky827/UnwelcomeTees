@@ -416,21 +416,28 @@ export class PrintifyProvider implements FulfillmentProvider {
     };
   }
 
+  /**
+   * (Re)registers all webhook topics for this site. Existing webhooks pointing at
+   * our URL are deleted and recreated, so changing PRINTIFY_WEBHOOK_SECRET and
+   * clicking "Register webhooks" again always brings Printify's signing secret
+   * in sync with ours.
+   */
   async registerWebhooks(baseUrl: string) {
     const url = `${baseUrl.replace(/\/$/, "")}/api/webhooks/printify`;
+    const host = new URL(url).host;
     const existing = await this.api().request<P.Webhook[]>(this.shop("/webhooks.json"));
-    const results: { topic: string; status: "created" | "exists" | "error"; error?: string }[] = [];
+    const results: { topic: string; status: "created" | "replaced" | "error"; error?: string }[] = [];
     for (const topic of PRINTIFY_WEBHOOK_TOPICS) {
-      if (existing.some((w) => w.topic === topic && w.url === url)) {
-        results.push({ topic, status: "exists" });
-        continue;
-      }
+      const old = existing.filter((w) => w.topic === topic && w.url === url);
       try {
+        for (const w of old) {
+          await this.api().request(this.shop(`/webhooks/${w.id}.json`), { method: "DELETE", query: { host } });
+        }
         await this.api().request(this.shop("/webhooks.json"), {
           method: "POST",
           body: { topic, url, ...(this.config.webhookSecret ? { secret: this.config.webhookSecret } : {}) },
         });
-        results.push({ topic, status: "created" });
+        results.push({ topic, status: old.length ? "replaced" : "created" });
       } catch (err) {
         results.push({ topic, status: "error", error: (err as Error).message });
       }

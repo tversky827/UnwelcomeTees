@@ -84,9 +84,14 @@ async function main() {
     await page.screenshot({ path: `${SHOTS}/admin-overview-empty.png`, fullPage: true });
   });
 
-  const printifyStatus = await step("Printify connection test", async () => {
+  const printifyStatus = await step("Printify connection test + webhook (re)registration", async () => {
     const s = await api("GET", "/api/admin/printify/status");
     assert(s.connected && s.shopFound, "shop found");
+    // Registering twice must replace (not duplicate or keep stale-secret) webhooks.
+    await api("POST", "/api/admin/printify/webhooks");
+    await api("POST", "/api/admin/printify/webhooks");
+    const st = await fake(4010, "/__test/state");
+    assert(st.webhooks.length === 6, `6 webhooks after re-register (got ${st.webhooks.length})`);
     return s;
   });
   void printifyStatus;

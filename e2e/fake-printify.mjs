@@ -198,6 +198,11 @@ http.createServer(async (req, res) => {
       state.webhooks.push(w);
       return json(res, 200, w);
     }
+    if ((m = p.match(new RegExp(`^/v1/shops/${SHOP}/webhooks/([^/]+)\\.json$`))) && req.method === "DELETE") {
+      if (!url.searchParams.get("host")) return json(res, 400, { message: "host is required" });
+      state.webhooks = state.webhooks.filter((w) => w.id !== m[1]);
+      return json(res, 200, {});
+    }
     json(res, 404, { message: `fake-printify: no route ${req.method} ${p}` });
   } catch (err) {
     json(res, 500, { message: String(err) });
