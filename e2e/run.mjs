@@ -334,6 +334,10 @@ async function main() {
     assert(o.refunded_cents === o.total_cents, "full refund");
     const { data: ev } = await db.from("order_events").select("type").eq("order_id", order2.id);
     assert(ev.some((e) => e.type === "fulfillment.cancel_too_late"), "flagged as already in production");
+    // Explicit cancel of an in-production order returns a clear 409, not a raw Printify error.
+    const r = await ctx.request.post(`${APP_URL}/api/admin/orders/${order2.id}`, { data: { action: "cancel_fulfillment" } });
+    const body = await r.json();
+    assert(r.status() === 409 && /already in production/.test(body.error), `friendly 409 (got ${r.status()} ${JSON.stringify(body)})`);
   });
 
   await step("refund before production cancels the Printify order", async () => {
@@ -354,6 +358,8 @@ async function main() {
     const state = await fake(4010, "/__test/state");
     assert(state.orders[done.provider_order_id].status === "canceled", "Printify order cancelled");
     assert(done.profit_cents < 0 && done.profit_cents > -200, "only processing fee lost");
+    // Clicking "Cancel fulfillment" again after the refund already cancelled it is a no-op, not an error.
+    await api("POST", `/api/admin/orders/${o.id}`, { action: "cancel_fulfillment" });
   });
 
   await step("price tampering rejected: checkout re-prices server-side & blocks unavailable items", async () => {

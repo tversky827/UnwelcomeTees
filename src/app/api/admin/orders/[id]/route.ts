@@ -72,9 +72,11 @@ export const POST = route<Ctx>("admin.orders.action", async (req, { params }) =>
     case "sync":
       await syncProviderOrder(id);
       break;
-    case "cancel_fulfillment":
-      await cancelProviderOrder(id);
+    case "cancel_fulfillment": {
+      const result = await cancelProviderOrder(id);
+      if (result === "too_late") throw new HttpError(409, "Printify can't cancel this order anymore (it's already in production). You can still refund the customer.");
       break;
+    }
     case "refund":
       await refundOrder(id, input.amountCents, input.reason);
       break;

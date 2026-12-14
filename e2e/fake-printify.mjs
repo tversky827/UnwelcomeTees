@@ -188,7 +188,8 @@ http.createServer(async (req, res) => {
         o.status = "in-production"; o.sent_to_production_at = new Date().toISOString();
         return json(res, 200, { id: o.id });
       }
-      if (["in-production", "fulfilled"].includes(o.status)) return json(res, 400, { message: "Order already in production" });
+      if (["in-production", "fulfilled", "canceled", "shipped"].includes(o.status))
+        return json(res, 400, { status: "error", code: 8501, message: "Operation failed.", errors: { reason: "Order status does not allow cancellation", code: 8501 } });
       o.status = "canceled";
       return json(res, 200, { id: o.id, status: "canceled" });
     }

@@ -292,8 +292,23 @@ export async function cancelProviderOrder(orderId: string): Promise<"cancelled" 
     await logger.warn("fulfillment", `Refunded order #${order.order_number} was already in production`, { orderId });
     return "too_late";
   }
+  if (order.fulfillment_status === "cancelled") return "cancelled"; // already done (e.g. by the refund)
   const provider = getProvider(order.provider);
-  await provider.cancelOrder(order.provider_order_id);
+  try {
+    await provider.cancelOrder(order.provider_order_id);
+  } catch (err) {
+    // Printify refuses to cancel orders that are already cancelled or past the
+    // cancellable stage. Check the real status instead of surfacing a raw error.
+    const current = await provider.getOrder(order.provider_order_id).catch(() => null);
+    if (current?.status === "cancelled") {
+      // fall through and record the cancellation locally
+    } else if (current) {
+      await addOrderEvent(orderId, "fulfillment.cancel_too_late", `Printify would not cancel (status: ${current.rawStatus})`);
+      return "too_late";
+    } else {
+      throw err;
+    }
+  }
   await db().from("fulfillment_jobs").update({ status: "dead", last_error: "order cancelled" })
     .eq("order_id", orderId).in("status", ["pending", "failed"]);
   await db().from("orders").update({ fulfillment_status: "cancelled", provider_status: "canceled", cancelled_at: new Date().toISOString() }).eq("id", orderId);
