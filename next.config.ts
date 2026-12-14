@@ -16,7 +16,12 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "images.printify.com" },
       { protocol: "https", hostname: "pfy-prod-image-storage.s3.us-east-2.amazonaws.com" },
       { protocol: "https", hostname: supabaseHost },
+      // Local development / e2e (e.g. http://localhost:54321 Supabase, fake provider mockups)
+      ...(process.env.NODE_ENV !== "production" || process.env.E2E === "1"
+        ? [{ protocol: "http" as const, hostname: "localhost" }, { protocol: "http" as const, hostname: "127.0.0.1" }]
+        : []),
     ],
+    dangerouslyAllowLocalIP: process.env.E2E === "1",
   },
   experimental: {
     serverActions: { bodySizeLimit: "2mb" },

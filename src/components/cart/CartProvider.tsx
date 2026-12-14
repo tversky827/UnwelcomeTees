@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useMemo, useState, useSyncExternalStore } from "react";
 import type { CartLine } from "@/lib/types";
 import { track } from "@/lib/analytics/client";
 
@@ -25,34 +25,52 @@ interface CartState {
 const CartContext = createContext<CartState | null>(null);
 const KEY = "uw_cart_v1";
 
+/**
+ * localStorage-backed external store (useSyncExternalStore): hydration-safe
+ * (server snapshot is empty) and in sync across tabs via the storage event.
+ */
+type Stored = { lines: CartLine[]; discountCode: string | null };
+const EMPTY: Stored = { lines: [], discountCode: null };
+let cache: Stored | null = null;
+const listeners = new Set<() => void>();
+
+function readStore(): Stored {
+  if (cache) return cache;
+  try {
+    const parsed = JSON.parse(localStorage.getItem(KEY) ?? "null");
+    cache = parsed ? { lines: Array.isArray(parsed.lines) ? parsed.lines : [], discountCode: parsed.discountCode ?? null } : EMPTY;
+  } catch {
+    cache = EMPTY;
+  }
+  return cache;
+}
+function writeStore(update: (prev: Stored) => Stored) {
+  cache = update(readStore());
+  try { localStorage.setItem(KEY, JSON.stringify({ ...cache, updatedAt: Date.now() })); } catch {}
+  listeners.forEach((l) => l());
+}
+function subscribe(cb: () => void) {
+  listeners.add(cb);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key !== KEY) return;
+    cache = null;
+    cb();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(cb);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+const noopSubscribe = () => () => {};
+
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [lines, setLines] = useState<CartLine[]>([]);
-  const [discountCode, setDiscount] = useState<string | null>(null);
+  const stored = useSyncExternalStore(subscribe, readStore, () => EMPTY);
+  const ready = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const { lines, discountCode } = stored;
   const [open, setOpen] = useState(false);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    const load = () => {
-      try {
-        const raw = localStorage.getItem(KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          setLines(Array.isArray(parsed.lines) ? parsed.lines : []);
-          setDiscount(parsed.discountCode ?? null);
-        }
-      } catch {}
-    };
-    load();
-    setReady(true);
-    const onStorage = (e: StorageEvent) => e.key === KEY && load();
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
-
-  useEffect(() => {
-    if (!ready) return;
-    try { localStorage.setItem(KEY, JSON.stringify({ lines, discountCode, updatedAt: Date.now() })); } catch {}
-  }, [lines, discountCode, ready]);
+  const setLines = useCallback((fn: (prev: CartLine[]) => CartLine[]) => writeStore((s) => ({ ...s, lines: fn(s.lines) })), []);
+  const setDiscount = useCallback((code: string | null) => writeStore((s) => ({ ...s, discountCode: code })), []);
 
   const add = useCallback((line: Omit<CartLine, "quantity">, quantity = 1) => {
     setLines((prev) => {
@@ -62,13 +80,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     });
     track("add_to_cart", { productId: line.productId, quantity, valueCents: line.priceCents * quantity, name: line.title });
     setOpen(true);
-  }, []);
+  }, [setLines]);
 
   const setQuantity = useCallback((variantId: string, quantity: number) => {
     setLines((prev) => (quantity <= 0 ? prev.filter((l) => l.variantId !== variantId) : prev.map((l) => (l.variantId === variantId ? { ...l, quantity: Math.min(quantity, 20) } : l))));
-  }, []);
-  const remove = useCallback((variantId: string) => setLines((prev) => prev.filter((l) => l.variantId !== variantId)), []);
-  const clear = useCallback(() => { setLines([]); setDiscount(null); }, []);
+  }, [setLines]);
+  const remove = useCallback((variantId: string) => setLines((prev) => prev.filter((l) => l.variantId !== variantId)), [setLines]);
+  const clear = useCallback(() => writeStore(() => EMPTY), []);
 
   const value = useMemo<CartState>(() => ({
     lines,
@@ -83,7 +101,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     clear,
     setDiscountCode: setDiscount,
     setOpen,
-  }), [lines, discountCode, open, ready, add, setQuantity, remove, clear]);
+  }), [lines, discountCode, open, ready, add, setQuantity, remove, clear, setDiscount]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
