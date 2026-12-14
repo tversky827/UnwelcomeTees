@@ -2,6 +2,7 @@ import "server-only";
 import { logger } from "@/lib/logger";
 import { formatMoney } from "@/lib/money";
 import { siteUrl } from "@/lib/env";
+import { getSettings } from "@/lib/settings";
 import type { Order, OrderItem, Shipment } from "@/lib/types";
 
 /**
@@ -16,11 +17,14 @@ export async function sendEmail(to: string, subject: string, html: string, text:
     await logger.info("email", "RESEND_API_KEY missing; email skipped", { to, subject });
     return false;
   }
+  // Customer replies go to the support inbox (Admin → Settings → Support email),
+  // since the sending address doesn't receive mail.
+  const replyTo = process.env.EMAIL_REPLY_TO || (await getSettings().catch(() => null))?.support_email || undefined;
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: process.env.EMAIL_FROM || "UNWELCOME <orders@unwelcome.shop>", to: [to], subject, html, text }),
+      body: JSON.stringify({ from: process.env.EMAIL_FROM || "UNWELCOME <orders@unwelcome.shop>", to: [to], subject, html, text, ...(replyTo ? { reply_to: replyTo } : {}) }),
       signal: AbortSignal.timeout(15_000),
     });
     if (!res.ok) {
