@@ -57,6 +57,11 @@ These are independent decisions made while building UNWELCOME, with the reasonin
     - Every product records `design_id`, so profit rolls up per design, and the "invest / keep / watch / discontinue" signal is based on that.
 19. **AI copy is optional and always reviewed.** Claude is used only when `ANTHROPIC_API_KEY` is set, and the output is a draft in Quick Publish. Without the key, template copy is used.
 20. **No automated social posting** (as requested). The marketing kit generates links, UTM tags and captions to copy and post by hand.
+21. **Marketing consent is opt-in at checkout.**
+    - Stripe Checkout shows its own unticked "email me about new drops" box (`consent_collection.promotions: "auto"`).
+    - Buyers who tick it are added to `newsletter_subscribers` with source `checkout`. Buyers who don't stay off the list; their email is used for order emails only.
+    - If Stripe refuses the option for the account, checkout is created without it rather than failing.
+    - Phone numbers are collected for delivery only; there is no SMS consent, so they aren't used for marketing.
 
 ## Testing
 

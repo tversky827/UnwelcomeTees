@@ -7,6 +7,7 @@ import { getSettings, shippingConfig } from "@/lib/settings";
 import { customerShippingForOrder, estimateProviderShipping, rateFor } from "@/lib/pricing";
 import { siteUrl } from "@/lib/env";
 import { HttpError } from "@/lib/auth";
+import { logger } from "@/lib/logger";
 import type { DiscountCode, Product, ProductImage, ProductVariant, ShippingProfile } from "@/lib/types";
 
 export const checkoutSchema = z.object({
@@ -160,8 +161,7 @@ export async function createCheckout(
 
   const allowedCountries = [...new Set(zones.flatMap((z) => z.countries))] as Stripe.Checkout.SessionCreateParams.ShippingAddressCollection.AllowedCountry[];
   const stripe = getStripe();
-  const session = await stripe.checkout.sessions.create(
-    {
+  const params: Stripe.Checkout.SessionCreateParams = {
       mode: "payment",
       client_reference_id: order.id,
       metadata: { order_id: order.id, order_number: String(order.order_number) },
@@ -197,12 +197,24 @@ export async function createCheckout(
         },
       })),
       phone_number_collection: { enabled: true },
+      // Unticked "email me about new drops" box; opt-ins join the newsletter (see markOrderPaid).
+      consent_collection: { promotions: "auto" },
       automatic_tax: { enabled: process.env.STRIPE_AUTOMATIC_TAX === "true" },
       success_url: siteUrl("/checkout/success?session_id={CHECKOUT_SESSION_ID}"),
       cancel_url: siteUrl("/cart?cancelled=1"),
-    },
-    { idempotencyKey: `checkout-${order.id}` },
-  );
+  };
+  let session: Stripe.Checkout.Session;
+  try {
+    session = await stripe.checkout.sessions.create(params, { idempotencyKey: `checkout-${order.id}` });
+  } catch (e) {
+    // The marketing checkbox must never block a sale: if Stripe refuses it for this
+    // account, retry without it.
+    const err = e as { type?: string; param?: string; message?: string };
+    if (err.type !== "StripeInvalidRequestError" || !`${err.param ?? ""} ${err.message ?? ""}`.includes("consent_collection")) throw e;
+    await logger.warn("checkout", "Stripe refused consent_collection; checkout created without the marketing checkbox", { error: err.message });
+    delete params.consent_collection;
+    session = await stripe.checkout.sessions.create(params, { idempotencyKey: `checkout-${order.id}-noconsent` });
+  }
 
   await db.from("orders").update({ stripe_checkout_session_id: session.id }).eq("id", order.id);
   if (!session.url) throw new Error("Stripe did not return a checkout URL");

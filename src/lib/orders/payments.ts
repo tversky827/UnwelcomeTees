@@ -172,6 +172,16 @@ export async function markOrderPaid(session: Stripe.Checkout.Session): Promise<{
     await logger.warn("orders", `Order #${order.order_number} flagged: ${flagReason}`, { orderId });
   }
 
+  // Buyer ticked "email me about new drops" at checkout → add to the newsletter list.
+  const buyerEmail = updated.email?.toLowerCase();
+  if (session.consent?.promotions === "opt_in" && buyerEmail) {
+    const { error: subErr } = await db()
+      .from("newsletter_subscribers")
+      .upsert({ email: buyerEmail, source: "checkout", referral_code: order.referral_code ?? null, unsubscribed_at: null }, { onConflict: "email" });
+    if (subErr) await logger.warn("orders", `Newsletter opt-in not saved for order #${order.order_number}: ${subErr.message}`, { orderId });
+    else await addOrderEvent(orderId, "marketing.opt_in", "Customer opted in to marketing emails at checkout");
+  }
+
   await enqueueJob(orderId, "create_order");
   await sendOrderConfirmation(updated as Order, items);
   return { orderId, changed: true };

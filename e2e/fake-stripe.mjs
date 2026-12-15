@@ -61,6 +61,7 @@ async function pay(session, form = {}) {
     shipping_cost: { amount_total: shipping, amount_subtotal: shipping, shipping_rate: rateId },
     customer_details: { email: form.email || session.customer_email || "buyer@example.com", name: form.name || "Test Buyer", phone: "+15555550100", address },
     collected_information: { shipping_details: { name: form.name || "Test Buyer", address } },
+    consent: session.consent_collection?.promotions ? { promotions: form.promotions || "opt_in" } : null,
   });
   session.webhook_status = await deliver("checkout.session.completed", publicSession(session));
   return session;
@@ -115,7 +116,7 @@ http.createServer(async (req, res) => {
         discounts, success_url: body.success_url, cancel_url: body.cancel_url, payment_intent: null, shipping_cost: null,
         collected_information: null, customer_details: null, allow_promotion_codes: body.allow_promotion_codes === "true",
         _discount: discount, shipping_rate_ids: rateIds, payment_intent_data: body.payment_intent_data,
-        line_items_count: items.length,
+        line_items_count: items.length, consent_collection: body.consent_collection ?? null, consent: null,
       };
       s.url = `${BASE}/pay/${s.id}`;
       state.sessions[s.id] = s;

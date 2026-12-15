@@ -250,6 +250,8 @@ async function main() {
     assert(pfo.external_id === order.id && pfo.status === "pending", "Printify order has our id, not yet in production");
     const { data: items } = await db.from("order_items").select("*").eq("order_id", orderId);
     assert(items[0].provider_variant_id && items[0].unit_cost_cents === 1150, "variant mapping + cost snapshot");
+    const { data: sub } = await db.from("newsletter_subscribers").select("source, unsubscribed_at").eq("email", order.email.toLowerCase()).maybeSingle();
+    assert(sub && !sub.unsubscribed_at, "marketing opt-in at checkout added buyer to newsletter");
   });
 
   await step("duplicate Stripe webhook delivery is ignored (no double fulfillment)", async () => {
