@@ -13,7 +13,7 @@ You upload a transparent PNG, choose products, and publish with Quick Publish. C
 | Area | Highlights |
 |---|---|
 | **Storefront** | Home with hero, new arrivals, best sellers, collections, featured, limited drops (with countdown), newsletter and socials. Also shop-all with filters and sort, search, product pages (gallery, color and size selectors, size chart, shipping estimate, reviews, related products, share links, JSON-LD, per-product OG image), cart drawer, a cart that persists across tabs, and customer accounts with order history and tracking |
-| **Collections** | Stored in the database rather than hardcoded. Admins can create, edit, reorder, publish and delete them, and each has a cover image, SEO fields and a landing page. The 12 launch collections are seeded |
+| **Collections** | Stored in the database rather than hardcoded. Admins can create, edit, reorder, publish and delete them, and each has a cover image, SEO fields and a landing page. Starter collections can be seeded from `supabase/seed.sql` (optional) |
 | **Design library** | Drag-and-drop upload to private storage (signed URLs). Checks for transparency and dimensions. Categories, tags, search and status. Shows which products use each design. The artwork is uploaded to Printify once and reused |
 | **Quick Publish** | One design to many products in a single screen: pick saved templates (blueprint, provider, colors, sizes, placement), then create drafts. Each draft becomes a real Printify product with real costs and mockups, and is auto-priced to your profit target. You review profit per variant, override prices, then publish. A one-click mode is also available |
 | **Pricing engine** | Editable rules for each product type (target profit, minimum price, rounding, discount buffer). Stripe fees are modeled. Shipping can be customer pays, free (you subsidize it), flat rate, or free over a threshold. Profit is shown before you publish, including who pays shipping |
@@ -29,7 +29,7 @@ npm install
 cp .env.example .env.local       # fill in Supabase + Stripe test + Printify keys
 # apply database schema (Supabase CLI) — or paste the SQL files in order into the SQL editor
 supabase db push                 # runs supabase/migrations/*
-psql "$DATABASE_URL" -f supabase/seed.sql   # the 12 launch collections
+psql "$DATABASE_URL" -f supabase/seed.sql   # the starter collections (optional)
 npm run dev
 ```
 

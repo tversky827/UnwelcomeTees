@@ -47,7 +47,11 @@ export default async function HomePage() {
             </p>
             <div className="flex flex-wrap gap-3">
               <ButtonLink href="/new-arrivals" size="lg">Shop new arrivals</ButtonLink>
-              <ButtonLink href="/collections" size="lg" variant="secondary">Find your people</ButtonLink>
+              {collections.length > 0 ? (
+                <ButtonLink href="/collections" size="lg" variant="secondary">Find your people</ButtonLink>
+              ) : (
+                <ButtonLink href="/shop" size="lg" variant="secondary">Shop everything</ButtonLink>
+              )}
             </div>
           </div>
         </Container>

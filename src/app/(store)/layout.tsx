@@ -12,7 +12,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       )}
       <Header collections={collections.slice(0, 12).map((c) => ({ slug: c.slug, title: c.title }))} />
       <main className="flex-1">{children}</main>
-      <Footer settings={settings} />
+      <Footer settings={settings} hasCollections={collections.length > 0} />
       <CartDrawer settings={{ shipping_mode: settings.shipping_mode, free_shipping_threshold_cents: settings.free_shipping_threshold_cents, flat_shipping_cents: settings.flat_shipping_cents }} />
     </div>
   );

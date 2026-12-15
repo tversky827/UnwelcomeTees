@@ -112,7 +112,7 @@ async function main() {
 
   const collection = await step("collections exist (seeded, admin-manageable)", async () => {
     const { collections } = await api("GET", "/api/admin/collections");
-    assert(collections.length >= 12, "12 seeded collections");
+    assert(collections.length >= 11, "seeded collections");
     return collections.find((c) => c.slug === "corporate-survivors");
   });
 

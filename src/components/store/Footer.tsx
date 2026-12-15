@@ -3,7 +3,7 @@ import { Logo } from "@/components/brand/Logo";
 import { Newsletter } from "./Newsletter";
 import type { StoreSettings } from "@/lib/types";
 
-export function Footer({ settings }: { settings: StoreSettings }) {
+export function Footer({ settings, hasCollections = true }: { settings: StoreSettings; hasCollections?: boolean }) {
   const socials = [
     { label: "Instagram", href: settings.instagram_url },
     { label: "TikTok", href: settings.tiktok_url },
@@ -22,7 +22,7 @@ export function Footer({ settings }: { settings: StoreSettings }) {
           </div>
         </div>
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
-          <FooterCol title="Shop" links={[["Shop all", "/shop"], ["New arrivals", "/new-arrivals"], ["Best sellers", "/best-sellers"], ["Collections", "/collections"], ["Limited drops", "/drops"]]} />
+          <FooterCol title="Shop" links={[["Shop all", "/shop"], ["New arrivals", "/new-arrivals"], ["Best sellers", "/best-sellers"], ...(hasCollections ? [["Collections", "/collections"] as [string, string]] : []), ["Limited drops", "/drops"]]} />
           <FooterCol title="Help" links={[["Shipping", "/policies/shipping"], ["Returns", "/policies/returns"], ["Privacy", "/policies/privacy"], ["Terms", "/policies/terms"], ["Contact", "/contact"]]} />
           <div>
             <div className="label mb-4 text-ash">Follow</div>

@@ -51,7 +51,7 @@ These are independent decisions made while building UNWELCOME, with the reasonin
 
 ## Product and content
 
-17. **Collections are data, not code.** They're seeded with the 12 launch collections and fully editable in the admin. Products can belong to many collections.
+17. **Collections are data, not code.** They're seeded with the starter collections (optional) and fully editable in the admin. Products can belong to many collections.
 18. **One design, many products.**
     - Designs live in a private bucket and are uploaded to Printify once; the image id is cached on the design.
     - Every product records `design_id`, so profit rolls up per design, and the "invest / keep / watch / discontinue" signal is based on that.

@@ -22,6 +22,7 @@ export function Header({ collections }: { collections: { slug: string; title: st
   const [search, setSearch] = useState(false);
   const [q, setQ] = useState("");
   const [scrolled, setScrolled] = useState(false);
+  const nav = collections.length ? NAV : NAV.filter((n) => n.href !== "/collections");
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -45,7 +46,7 @@ export function Header({ collections }: { collections: { slug: string; title: st
         </button>
         <Link href="/" className="shrink-0" aria-label="UNWELCOME home"><Logo className="text-2xl sm:text-[28px]" /></Link>
         <nav className="ml-6 hidden items-center gap-6 lg:flex" aria-label="Main">
-          {NAV.map((n) => (
+          {nav.map((n) => (
             <Link key={n.href} href={n.href} className={cn("label transition hover:text-bone", pathname.startsWith(n.href) ? "text-bone" : "text-ash")}>{n.label}</Link>
           ))}
         </nav>
@@ -68,7 +69,7 @@ export function Header({ collections }: { collections: { slug: string; title: st
       )}
       {menu && (
         <div className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-t border-white/10 bg-ink px-4 pb-8 pt-4 lg:hidden">
-          {NAV.map((n) => (
+          {nav.map((n) => (
             <Link key={n.href} href={n.href} className="display block border-b border-white/10 py-3 text-4xl">{n.label}</Link>
           ))}
           <Link href="/account" className="display block border-b border-white/10 py-3 text-4xl">Account</Link>
